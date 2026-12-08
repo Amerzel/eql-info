@@ -15,7 +15,7 @@ import {
   renderDuration, substitute, modeTag, fmtFloat, fmtSeconds, levelDisplay,
   escapeHtml, durationTicks,
 } from "./text.js";
-import { ROMAN, TIER_MAX, applyUpgrade, classifyUpgradeCategory, descEffectsAt, levelChip, refreshDescription, refreshDurationStat, refreshValueCells, renderUpgradeControl, upgradeKind } from "./upgrades.js";
+import { ROMAN, TIER_MAX, applyUpgrade, manaTier, scaleTier, classifyUpgradeCategory, descEffectsAt, levelChip, refreshDescription, refreshDurationStat, refreshValueCells, renderUpgradeControl, upgradeKind } from "./upgrades.js";
 import { DISCLOSURE, formatValue, isPaddingRow, presentEffect, presentationText } from "./presentation.js";
 import { friendlySummary, focusPhrase, petPhrase } from "./friendly.js";
 import { checkStackConflict, spellView } from "./stacking.js";
@@ -1646,7 +1646,7 @@ async function stacksSection(rows, effMap, bardSet, clsIdxs, level, layout, upg 
     const dmgRate = catOf(r).key === "dot" ? 0.03 : 0.06;
     const flat = (e, rate, rnd) => {
       const v = calcSpellValue(e.base_value, e.formula, e.max_value, level);
-      const scaled = (v < 0 ? -1 : 1) * rnd(Math.abs(v) * (1 + rate * upg));
+      const scaled = (v < 0 ? -1 : 1) * rnd(Math.abs(v) * (1 + rate * scaleTier(upg)));
       return { ...e, base_value: scaled, formula: 100, max_value: 0 };
     };
     return effs.map(e => {
@@ -1658,20 +1658,20 @@ async function stacksSection(rows, effMap, bardSet, clsIdxs, level, layout, upg 
     });
   };
   const manaAt = (r) => (upg && r.mana > 0)
-    ? Math.round(r.mana * (1 - catOf(r).mana * upg)) : r.mana;
-  const castMsAt = (r) => upg ? r.cast_time * (1 - catOf(r).cast * upg) : r.cast_time;
+    ? Math.round(r.mana * (1 - catOf(r).mana * manaTier(upg))) : r.mana;
+  const castMsAt = (r) => upg ? r.cast_time * (1 - catOf(r).cast * scaleTier(upg)) : r.cast_time;
   const recastMsAt = (r) => (upg && r.recast_time > 0)
-    ? Math.max(1000, Math.floor(r.recast_time * (1 - 0.02 * upg))) : r.recast_time;
+    ? Math.max(1000, Math.floor(r.recast_time * (1 - 0.02 * scaleTier(upg)))) : r.recast_time;
   const durEligible = (r) => catOf(r).dur !== null &&
     (r.buff_duration_formula || 0) > 0 && r.buff_duration_formula !== 50 &&
     (r.buff_duration || 0) > 0;
   const durTicksAt = (r) => {
     const t = durTicks(r);
     if (!upg || !durEligible(r) || !isFinite(t)) return t;
-    return Math.round(t * (1 + catOf(r).dur * upg));
+    return Math.round(t * (1 + catOf(r).dur * scaleTier(upg)));
   };
   const durCapAt = (r) => (upg && durEligible(r))
-    ? Math.round(r.buff_duration * (1 + catOf(r).dur * upg)) : r.buff_duration;
+    ? Math.round(r.buff_duration * (1 + catOf(r).dur * scaleTier(upg))) : r.buff_duration;
   const damageAt = (r) => {
     let best = 0;
     for (const e of scaleEffs(r)) {

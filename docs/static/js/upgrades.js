@@ -24,11 +24,11 @@
 // proc'd spell at HALF rate — Level X parent -> Level V proc (floor(N/2)).
 // CHARM RULE (James, 2026-08-03, in-game): each Spell Level raises a charm
 // spell's target-level cap (SPA 22 max_value) by +1.
-// RULERS OF KUNARK (official patch notes, 2026-12-08 — NOT yet observed):
-// rank XI exists (crossing +10 needs a Kunark-raid ingredient) and gets every
-// normal rank-up improvement EXCEPT a further mana/endurance reduction (mana
-// rate stops at X); and every two ranks lower the spell's required level by
-// one (floor(rank/2): X -> -5, XI -> -5).
+// RULERS OF KUNARK (patch notes 2026-12-08 + James's confirmation): rank XI
+// (crossing +10 needs a Kunark-raid ingredient) gets the normal 10->11 rank-up
+// boost PLUS its own EXALTATION, which takes it to an effective 12 for every
+// scaling stat — but mana/endurance stay at rank X's cost. Every two ranks
+// lower the required level by one (by RANK: floor(rank/2), X -> -5, XI -> -5).
 
 import { MAX_LEVEL, displayedValue, reqLevelDrop } from "./data.js";
 import { formatValue } from "./presentation.js";
@@ -38,13 +38,17 @@ import { escapeHtml } from "./text.js";
 export const TIER_MAX = 11; // Rulers of Kunark patch notes (2026-12-08): rank XI added
 const MANA_TIER_CAP = 10;   // patch notes: rank XI gets no further mana/endurance cut
 
-// Rank XI caveat (James, 2026-12-08): XI values extrapolate the I-X per-rank
-// rates (community reports say the scaling is the same); reports also say
-// reaching XI opens an extra amplification slot. Neither is observed in game.
-const XI_NOTE = `Rank XI is not yet confirmed in game. These values assume the same
-  per-rank gains as I–X (no further mana cut, per the patch notes). Players also
-  report that reaching XI opens an extra amplification slot; its effects are not
-  shown here.`;
+// Effective scaling rank: XI = the 10->11 boost + its exaltation = 12
+// (James, 2026-12-08). Rank-keyed rules (required level, mana cap, the
+// displayed numeral) keep the real rank.
+export const scaleTier = (/** @type {number} */ t) => (t >= 11 ? t + 1 : t);
+// Mana/endurance stop improving at rank X.
+export const manaTier = (/** @type {number} */ t) => Math.min(t, MANA_TIER_CAP);
+
+// Rank XI caveat: the exaltation model is reported, not yet observed in game.
+const XI_NOTE = `Rank XI gets the normal 10→11 boost plus its own exaltation, so these
+  values scale as if rank 12; mana and endurance stay at rank X's cost. Reported
+  by players, not yet confirmed in game.`;
 export { reqLevelDrop };    // -1 required level per two ranks (defined in data.js)
 
 const CATEGORIES = {
@@ -130,16 +134,16 @@ function computeTiers(spell, effects, cat) {
   const tiers = [];
   for (let t = 0; t <= TIER_MAX; t++) {
     tiers.push({
-      mana:  spell.mana > 0 ? Math.round(spell.mana * (1 - cat.mana * Math.min(t, MANA_TIER_CAP))) : null,
+      mana:  spell.mana > 0 ? Math.round(spell.mana * (1 - cat.mana * manaTier(t))) : null,
       req:   reqLevelDrop(t),
-      cast:  fmt2(castS * (1 - cat.cast * t)),
-      rec:   (roundHalfDown(recS * (1 - 0.02 * t) * 10) / 10).toFixed(1),
-      reuse: Math.max(1, Math.floor(reuseS * (1 - 0.02 * t))),
-      dur:   hasDur ? Math.round(durTicks * (1 + cat.dur * t)) : null,
-      resist: spell.good_effect === 0 ? (spell.resist_difficulty || 0) - 15 * t : null,
-      dmg:   dmgAtCap ? Math.floor(dmgAtCap * (1 + (cat.key === "dot" ? 0.03 : 0.06) * t)) : null,
-      init:  initAtCap ? Math.floor(initAtCap * (1 + 0.06 * t)) : null,
-      heal:  healAtCap ? Math.round(healAtCap * (1 + 0.03 * t)) : null,
+      cast:  fmt2(castS * (1 - cat.cast * scaleTier(t))),
+      rec:   (roundHalfDown(recS * (1 - 0.02 * scaleTier(t)) * 10) / 10).toFixed(1),
+      reuse: Math.max(1, Math.floor(reuseS * (1 - 0.02 * scaleTier(t)))),
+      dur:   hasDur ? Math.round(durTicks * (1 + cat.dur * scaleTier(t))) : null,
+      resist: spell.good_effect === 0 ? (spell.resist_difficulty || 0) - 15 * scaleTier(t) : null,
+      dmg:   dmgAtCap ? Math.floor(dmgAtCap * (1 + (cat.key === "dot" ? 0.03 : 0.06) * scaleTier(t))) : null,
+      init:  initAtCap ? Math.floor(initAtCap * (1 + 0.06 * scaleTier(t))) : null,
+      heal:  healAtCap ? Math.round(healAtCap * (1 + 0.03 * scaleTier(t))) : null,
     });
   }
   return { tiers, hasDur, isPerm, dmgAtCap, healAtCap };
@@ -190,6 +194,7 @@ export function applyUpgrade(kind, value, upg, rates) {
   if (!upg || !rates || kind === "none" || value === null) return value;
   const sign = value < 0 ? -1 : 1;
   const mag = Math.abs(value);
+  upg = scaleTier(upg);
   if (kind === "dmg") return sign * Math.floor(mag * (1 + rates.dmgRate * upg));
   if (kind === "init") return sign * Math.floor(mag * (1 + 0.06 * upg));
   if (kind === "heal") return sign * Math.round(mag * (1 + rates.healRate * upg));
@@ -227,7 +232,7 @@ export function refreshValueCells() {
   // its target-level cap by +1 per Spell Level rank.
   for (const el of document.querySelectorAll("[data-charm-cap]")) {
     const base = +(/** @type {HTMLElement} */ (el).dataset.capBase) || 0;
-    el.innerHTML = `≤L${base + upg}${upg > 0 ? levelChip(upg) : ""}`;
+    el.innerHTML = `≤L${base + scaleTier(upg)}${upg > 0 ? levelChip(upg) : ""}`;
   }
 }
 
@@ -261,9 +266,9 @@ export function renderUpgradeControl(spell, effects, selTier = 0) {
           · cast −${cat.cast * 100}%/tier · mana −${cat.mana * 100}%/tier${cat.dur ? ` · duration +${cat.dur * 100}%/tier` : ""}
           · recovery/reuse −2%/tier). Damage/heal scaling is combat-observed at
           L${MAX_LEVEL} and is not combined with the caster-level column (order of
-          operations unverified). Tier cap ${TIER_MAX} (rank XI per the Rulers of
-          Kunark patch notes: no further mana cut past X; XI otherwise assumes the
-          I–X rates and may add an amplification slot — unconfirmed). Every two ranks lower
+          operations unverified). Tier cap ${TIER_MAX}: rank XI adds the normal
+          boost plus an exaltation (scales as rank 12) with no further mana cut
+          past X — reported, not yet confirmed in game). Every two ranks lower
           the required level by 1. Your own AAs and
           stances further modify costs.${effects.some(e => e.effect_id === 22)
             ? " <strong>Charm:</strong> each Spell Level raises the charmable target-level cap by 1 (in-game observed)."
@@ -293,6 +298,7 @@ export function descEffectsAt(effects, level, tier, rates) {
     r.base_value = displayedValue(e.effect_id, e.base_value, e.formula,
                                   e.max_value, level, false);
     if (tier > 0 && rates) {
+      tier = scaleTier(tier);
       if (e.effect_id === 0 && (e.base_value < 0)) {
         r.base_value = Math.floor(Math.abs(r.base_value) * (1 + rates.dmgRate * tier));
         r.max_value = Math.floor(Math.abs(e.max_value) * (1 + rates.dmgRate * tier));
@@ -327,7 +333,7 @@ export function refreshDescription() {
   const scaled = descEffectsAt(effs, level, tier, rates);
   let dur = desc.dataset.descDuration || "";      // %z = CAP prose (client behavior)
   if (tier > 0 && rates && rates.hasDur && rates.durRate) {
-    const ticks = Math.round(rates.durTicks * (1 + rates.durRate * tier));
+    const ticks = Math.round(rates.durTicks * (1 + rates.durRate * scaleTier(tier)));
     dur = renderDuration(rates.durFormula, ticks, MAX_LEVEL);
   }
   desc.innerHTML = substitute(desc.dataset.descTemplate, scaled, dur,
@@ -346,7 +352,7 @@ export function refreshDurationStat() {
   let ticks = durationTicks(f, cap, level);
   if (ticks < 0) { cell.innerHTML = "permanent"; return; }
   if (tier > 0 && rates && rates.hasDur && rates.durRate) {
-    ticks = Math.round(ticks * (1 + rates.durRate * tier));
+    ticks = Math.round(ticks * (1 + rates.durRate * scaleTier(tier)));
   }
   const label = document.querySelector("[data-dur-level]");
   if (label) label.textContent = "@L" + level;
@@ -487,7 +493,7 @@ export function renderUpgradesPage() {
         <tr><td>Reuse</td><td>−2%</td><td>display drops fractions (11.96 → 11s); hard floor of 1 second</td></tr>
         <tr><td>Resist modifier</td><td>−15</td><td>added to the spell's own resist mod; only on resistable offensive spells</td></tr>
         <tr><td>Mana / endurance</td><td>per category</td><td>stops improving after tier 10 — tier 11 keeps every other gain (patch notes ${Q})</td></tr>
-        <tr><td>Rank XI</td><td>—</td><td>assumed to use the same per-rank gains as I–X; players report it also opens an extra amplification slot (not modeled) ${Q}</td></tr>
+        <tr><td>Rank XI</td><td>+2 steps</td><td>the normal 10→11 boost plus its own exaltation, so every scaling stat reads as rank 12; mana/endurance stay at X (reported) ${Q}</td></tr>
         <tr><td>Required level</td><td>−1 per 2 tiers</td><td>tiers 10 and 11 are 5 levels lower; applies to casting, memorizing, spell sets, loadouts, combat abilities and disciplines (patch notes ${Q})</td></tr>
         <tr><td>Proc potency</td><td>tier ÷ 2</td><td>combat-innate buffs cast their proc at half the buff's tier (rounded down, caps at proc rank V)</td></tr>
       </tbody>
