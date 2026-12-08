@@ -2,10 +2,10 @@
 // Source of truth: src/eqltools/spells/tables/field_semantics.py
 // Regenerate: python -m eqltools.spells.tables.field_semantics --emit-js
 //   > web/static/js/field_semantics.js
-// version=1 digest=efa579d6163b9ba202febdf04bc676028a342fc1838f7dbeed067c5c0523f3d7
+// version=1 digest=64fdb2deb246beeebab2a86eead069e5eec95fad85a3a40e136013a20d9b730e
 // eqemu_reference_revision=b69fa9cbcd7517f5f9d909d93de4778164268f0d
 export const FIELD_SEMANTICS_VERSION = 1;
-export const FIELD_SEMANTICS_DIGEST = "efa579d6163b9ba202febdf04bc676028a342fc1838f7dbeed067c5c0523f3d7";
+export const FIELD_SEMANTICS_DIGEST = "64fdb2deb246beeebab2a86eead069e5eec95fad85a3a40e136013a20d9b730e";
 export const APPROVED_INVENTORY_DIGEST = "8844d7f8137177babd7604d20fd2710236859e1aa9595852da4605015ddbc403";
 export const BOUND_RAW_CORPUS_DIGEST = "c28f2b0dd8751701fd55fa5c2e826b8600db29e18287d802bd45839df71b7178";
 export const OBS_CITATION_SYNTAX = "^obs:OBS-\\d{4}-\\d{3}$";
@@ -465,6 +465,34 @@ export const FIELD_SEMANTICS = {
     "resolver": "value core (number); numerical confidence remains the value core's independent axis",
     "resolver_citation": "eqemu-spdat:SPA 118 SpellEffect::Amplification"
   },
+  "119": {
+    "family": "magnitude",
+    "fields": {
+      "base": {
+        "citation": "eqemu-spdat:SPA 119 SpellEffect::AttackSpeed3",
+        "evidence": "REFERENCE",
+        "role": "magnitude"
+      },
+      "formula": {
+        "citation": "eqemu-value-formulas:CalcSpellEffectValue_formula",
+        "evidence": "REFERENCE",
+        "role": "scaling"
+      },
+      "limit": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "max": {
+        "citation": "eqemu-value-formulas:CalcSpellEffectValue_formula",
+        "evidence": "REFERENCE",
+        "role": "cap"
+      }
+    },
+    "note": "overhaste magnitude; Kunark L51-60 (Battlecry/Warsong of the Vah Shir)",
+    "resolver": "value core (number); numerical confidence remains the value core's independent axis",
+    "resolver_citation": "eqemu-spdat:SPA 119 SpellEffect::AttackSpeed3"
+  },
   "12": {
     "family": "structural",
     "fields": {
@@ -885,6 +913,34 @@ export const FIELD_SEMANTICS = {
     "resolver": "'PortalLocations target: <teleport_zone>'; labelled raw coordinates",
     "resolver_citation": "eql-canonical-corpus:SPA 146 signatures"
   },
+  "147": {
+    "family": "magnitude",
+    "fields": {
+      "base": {
+        "citation": "eqemu-spdat:SPA 147 SpellEffect::PercentalHeal",
+        "evidence": "REFERENCE",
+        "role": "magnitude"
+      },
+      "formula": {
+        "citation": "eqemu-value-formulas:CalcSpellEffectValue_formula",
+        "evidence": "REFERENCE",
+        "role": "scaling"
+      },
+      "limit": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "max": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      }
+    },
+    "note": "percent heal; max (HP ceiling, e.g. 2925) left as labelled raw detail until observed; Kunark L51-60 (Tunare's Renewal)",
+    "resolver": "value core (number); numerical confidence remains the value core's independent axis",
+    "resolver_citation": "eqemu-spdat:SPA 147 SpellEffect::PercentalHeal"
+  },
   "148": {
     "family": "stacking",
     "fields": {
@@ -968,6 +1024,62 @@ export const FIELD_SEMANTICS = {
     "note": "",
     "resolver": "value core (number); numerical confidence remains the value core's independent axis",
     "resolver_citation": "eqemu-spdat:SPA 15 SpellEffect::CurrentMana"
+  },
+  "150": {
+    "family": "structural",
+    "fields": {
+      "base": {
+        "citation": "eql-canonical-corpus:SPA 150 signatures",
+        "evidence": "INFERRED",
+        "role": "enable-flag"
+      },
+      "formula": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "limit": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "max": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      }
+    },
+    "note": "DeathSave; Kunark L51-60 (Divine Intervention, Death Pact); base 1/2 unresolved",
+    "resolver": "label only; do not publish the raw activation value",
+    "resolver_citation": "eqemu-spdat:SPA 150 SpellEffect::DeathSave"
+  },
+  "152": {
+    "family": "pet",
+    "fields": {
+      "base": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "formula": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "limit": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "max": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      }
+    },
+    "note": "TemporaryPets (swarm pets); Kunark L51-60 (Rage of Zomm, Dyzil's Deafening Decoy)",
+    "resolver": "pet name via spell-level pet_template/teleport_zone; base hidden",
+    "resolver_citation": "eqemu-spdat:SPA 152 SpellEffect::TemporaryPets"
   },
   "158": {
     "family": "magnitude",
@@ -2005,6 +2117,34 @@ export const FIELD_SEMANTICS = {
     "resolver": "'Suppress <SPA name(#limit)>' qualified by base mode",
     "resolver_citation": "eqemu-spdat:SPA 382 SpellEffect::NegateSpellEffect"
   },
+  "39": {
+    "family": "structural",
+    "fields": {
+      "base": {
+        "citation": "eql-canonical-corpus:SPA 39 signatures",
+        "evidence": "INFERRED",
+        "role": "enable-flag"
+      },
+      "formula": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "limit": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "max": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      }
+    },
+    "note": "TwinCastBlocker; Kunark L51-60 (Rage of Zomm)",
+    "resolver": "label only; do not publish the raw activation value",
+    "resolver_citation": "eqemu-spdat:SPA 39 SpellEffect::TwinCastBlocker"
+  },
   "4": {
     "family": "magnitude",
     "fields": {
@@ -2060,6 +2200,34 @@ export const FIELD_SEMANTICS = {
     "note": "DivineAura",
     "resolver": "label only; do not publish the raw activation value",
     "resolver_citation": "eqemu-spdat:SPA 40 SpellEffect::DivineAura"
+  },
+  "41": {
+    "family": "structural",
+    "fields": {
+      "base": {
+        "citation": "eql-canonical-corpus:SPA 41 signatures",
+        "evidence": "INFERRED",
+        "role": "enable-flag"
+      },
+      "formula": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "limit": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "max": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      }
+    },
+    "note": "Destroy; Kunark L51-60 (Banishment, Disintegrate)",
+    "resolver": "label only; do not publish the raw activation value",
+    "resolver_citation": "eqemu-spdat:SPA 41 SpellEffect::Destroy"
   },
   "42": {
     "family": "structural",
@@ -3097,6 +3265,34 @@ export const FIELD_SEMANTICS = {
     "resolver": "'Resurrect <base>%'",
     "resolver_citation": "eqemu-spdat:SPA 81 SpellEffect::Revive"
   },
+  "82": {
+    "family": "structural",
+    "fields": {
+      "base": {
+        "citation": "eql-canonical-corpus:SPA 82 signatures",
+        "evidence": "INFERRED",
+        "role": "enable-flag"
+      },
+      "formula": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "limit": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "max": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      }
+    },
+    "note": "SummonPC; Kunark L51-60 (Call of the Hero)",
+    "resolver": "label only; do not publish the raw activation value",
+    "resolver_citation": "eqemu-spdat:SPA 82 SpellEffect::SummonPC"
+  },
   "83": {
     "family": "teleport",
     "fields": {
@@ -3349,6 +3545,34 @@ export const FIELD_SEMANTICS = {
     "resolver": "value core (number); numerical confidence remains the value core's independent axis",
     "resolver_citation": "eqemu-spdat:SPA 92 SpellEffect::InstantHate"
   },
+  "93": {
+    "family": "structural",
+    "fields": {
+      "base": {
+        "citation": "eql-canonical-corpus:SPA 93 signatures",
+        "evidence": "INFERRED",
+        "role": "enable-flag"
+      },
+      "formula": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "limit": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "max": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      }
+    },
+    "note": "StopRain; Kunark L51-60 (Wake of Karana)",
+    "resolver": "label only; do not publish the raw activation value",
+    "resolver_citation": "eqemu-spdat:SPA 93 SpellEffect::StopRain"
+  },
   "94": {
     "family": "structural",
     "fields": {
@@ -3376,6 +3600,34 @@ export const FIELD_SEMANTICS = {
     "note": "NegateIfCombat",
     "resolver": "label only; do not publish the raw activation value",
     "resolver_citation": "eqemu-spdat:SPA 94 SpellEffect::NegateIfCombat"
+  },
+  "95": {
+    "family": "structural",
+    "fields": {
+      "base": {
+        "citation": "eql-canonical-corpus:SPA 95 signatures",
+        "evidence": "INFERRED",
+        "role": "enable-flag"
+      },
+      "formula": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "limit": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      },
+      "max": {
+        "citation": "",
+        "evidence": "UNKNOWN",
+        "role": "unresolved"
+      }
+    },
+    "note": "Sacrifice; Kunark L51-60 (Sacrifice)",
+    "resolver": "label only; do not publish the raw activation value",
+    "resolver_citation": "eqemu-spdat:SPA 95 SpellEffect::Sacrifice"
   },
   "97": {
     "family": "magnitude",

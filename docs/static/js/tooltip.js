@@ -4,7 +4,7 @@
 
 import { query, queryOne, dbstr } from "./db.js";
 import {
-  targetName, resistName, MAX_LEVEL, spaName, displayedValue, limitValueLabel,
+  targetName, resistName, MAX_LEVEL, MAX_SPELL_LEVEL, rankBadge, spaName, displayedValue, limitValueLabel,
 } from "./data.js";
 import { DISCLOSURE, formatValue, isPaddingRow, presentEffect, presentationText } from "./presentation.js";
 import { buildResolvers } from "./views.js";
@@ -39,7 +39,7 @@ async function loadSpell(spellId) {
     const classes = await query(
       `SELECT class_index, class_name, min_level FROM spell_classes
         WHERE spell_id = ? AND min_level <= ?
-        ORDER BY min_level, class_index`, [spellId, MAX_LEVEL]);
+        ORDER BY min_level, class_index`, [spellId, MAX_SPELL_LEVEL]);
     const duration = renderDuration(spell.buff_duration_formula, spell.buff_duration, MAX_LEVEL);
     const descRaw = await dbstr(spell.description_id, 6);
     const description = descRaw
@@ -110,8 +110,8 @@ function renderTooltip(data) {
     : '<p class="muted">No effects.</p>';
   const classesHtml = classes.length
     ? `<div class="tt-classes">${classes.map(c =>
-        `<span class="tt-class">${escapeHtml(c.class_name)} <b>L${c.min_level}</b></span>`).join("")}</div>`
-    : `<p class="muted">No player classes ≤ L${MAX_LEVEL}.</p>`;
+        `<span class="tt-class">${escapeHtml(c.class_name)} <b>L${c.min_level}</b>${rankBadge(c.min_level)}</span>`).join("")}</div>`
+    : `<p class="muted">No player classes ≤ L${MAX_SPELL_LEVEL}.</p>`;
   const descHtml = description
     ? `<div class="tt-desc">${description}</div>` : "";
   const categoryHtml = category

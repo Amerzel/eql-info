@@ -24,13 +24,20 @@
 // proc'd spell at HALF rate — Level X parent -> Level V proc (floor(N/2)).
 // CHARM RULE (James, 2026-08-03, in-game): each Spell Level raises a charm
 // spell's target-level cap (SPA 22 max_value) by +1.
+// RULERS OF KUNARK (official patch notes, 2026-12-08 — NOT yet observed):
+// rank XI exists (crossing +10 needs a Kunark-raid ingredient) and gets every
+// normal rank-up improvement EXCEPT a further mana/endurance reduction (mana
+// rate stops at X); and every two ranks lower the spell's required level by
+// one (floor(rank/2): X -> -5, XI -> -5).
 
-import { MAX_LEVEL, displayedValue } from "./data.js";
+import { MAX_LEVEL, displayedValue, reqLevelDrop } from "./data.js";
 import { formatValue } from "./presentation.js";
 import { durationTicks, renderDuration, substitute } from "./text.js";
 import { escapeHtml } from "./text.js";
 
-const TIER_MAX = 10; // reagent-skip patch note implies cap 10; unverified.
+export const TIER_MAX = 11; // Rulers of Kunark patch notes (2026-12-08): rank XI added
+const MANA_TIER_CAP = 10;   // patch notes: rank XI gets no further mana/endurance cut
+export { reqLevelDrop };    // -1 required level per two ranks (defined in data.js)
 
 const CATEGORIES = {
   nuke:   { label: "Nuke / lifetap", cast: 0.02, mana: 0.02, dur: null, durConf: null,       conf: "solid" },
@@ -115,7 +122,8 @@ function computeTiers(spell, effects, cat) {
   const tiers = [];
   for (let t = 0; t <= TIER_MAX; t++) {
     tiers.push({
-      mana:  spell.mana > 0 ? Math.round(spell.mana * (1 - cat.mana * t)) : null,
+      mana:  spell.mana > 0 ? Math.round(spell.mana * (1 - cat.mana * Math.min(t, MANA_TIER_CAP))) : null,
+      req:   reqLevelDrop(t),
       cast:  fmt2(castS * (1 - cat.cast * t)),
       rec:   (roundHalfDown(recS * (1 - 0.02 * t) * 10) / 10).toFixed(1),
       reuse: Math.max(1, Math.floor(reuseS * (1 - 0.02 * t))),
@@ -149,8 +157,8 @@ function valCell(base, upgraded, unit = "") {
 // composed with the caster-level column (order of operations unverified — the
 // same discipline as focus effects); they render as their own modeled line.
 
-// Spell Levels display as roman numerals (in-game style): blank at 0, I..X.
-export const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+// Spell Levels display as roman numerals (in-game style): blank at 0, I..XI.
+export const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
 
 // Level chip shared by stats/description/value cells.
 export function levelChip(upg) {
@@ -235,6 +243,7 @@ export function renderUpgradeControl(spell, effects, selTier = 0) {
     <div class="tier-panel" data-upgrade='${payload}' data-spell-id="${spell.id}">
       <div class="tier-label-row">
         <label>Spell Level <output data-u="tier">${ROMAN[selTier]}</output></label>
+        <span class="muted" data-u="req">${reqLevelDrop(selTier) ? `required level −${reqLevelDrop(selTier)}` : ""}</span>
         <details class="help-pop"><summary aria-label="How this model works"
             title="How this model works">?</summary>
           <div class="help-body"><p class="muted">The upgrade system is
@@ -244,7 +253,9 @@ export function renderUpgradeControl(spell, effects, selTier = 0) {
           · cast −${cat.cast * 100}%/tier · mana −${cat.mana * 100}%/tier${cat.dur ? ` · duration +${cat.dur * 100}%/tier` : ""}
           · recovery/reuse −2%/tier). Damage/heal scaling is combat-observed at
           L${MAX_LEVEL} and is not combined with the caster-level column (order of
-          operations unverified). Tier cap assumed ${TIER_MAX}. Your own AAs and
+          operations unverified). Tier cap ${TIER_MAX} (rank XI per the Rulers of
+          Kunark patch notes: no further mana cut past X). Every two ranks lower
+          the required level by 1. Your own AAs and
           stances further modify costs.${effects.some(e => e.effect_id === 22)
             ? " <strong>Charm:</strong> each Spell Level raises the charmable target-level cap by 1 (in-game observed)."
             : ""} <a href="#/upgrades">Full model →</a></p></div>
@@ -341,10 +352,12 @@ export function updateUpgradePanel(slider) {
   if (!panel) return;
   const d = JSON.parse(panel.getAttribute("data-upgrade"));
   const tier = Math.max(0, Math.min(+slider.value || 0, TIER_MAX));
+  const t = d.tiers[tier];
   const out = panel.querySelector("[data-u=tier]");
   if (out) out.textContent = ROMAN[tier];
+  const req = panel.querySelector("[data-u=req]");
+  if (req) req.textContent = t.req ? `required level −${t.req}` : "";
   slider.setAttribute("aria-valuenow", String(tier));
-  const t = d.tiers[tier];
 
   // 1) main Stats cells (data-s hooks): base stays, modeled value swaps in.
   //    ONE Level chip in the section heading marks the modeled state — the
@@ -390,8 +403,8 @@ const UPGRADE_CAVEAT = `
     from community tooltip captures and may change with any patch. Values
     marked <span class="tier-badge tier-inferred">?</span> are extrapolated
     or combat-observed rather than tooltip-confirmed; your own AAs and
-    stances further modify mana costs. Tier cap assumed 10 (unverified past
-    8).
+    stances further modify mana costs. Tier cap is XI per the Rulers of
+    Kunark patch notes (2026-12-08); captures past VIII are still unverified.
   </aside>`;
 
 // ---- general "Spell Upgrades" summary page (#/upgrades) ------------------
@@ -428,6 +441,7 @@ export function renderUpgradesPage() {
   const motes = Array.from({ length: TIER_MAX }, (_, i) => {
     const t = i + 1;
     const unv = t >= 9 ? ` ${Q}` : "";
+    if (t === 11) return `<tr><td>Tier 11</td><td colspan="2">needs an ingredient from Kunark raids to cross the +10 threshold; mote cost not yet observed ${Q}</td></tr>`;
     return `<tr><td>Tier ${t}</td><td>${Math.pow(2, t - 1)}${unv}</td><td>${Math.pow(2, t) - 1}${unv}</td></tr>`;
   }).join("");
 
@@ -460,6 +474,8 @@ export function renderUpgradesPage() {
         <tr><td>Recovery</td><td>−2%</td><td>shown to the nearest 0.1s; exact halves round down (1.35 → 1.3)</td></tr>
         <tr><td>Reuse</td><td>−2%</td><td>display drops fractions (11.96 → 11s); hard floor of 1 second</td></tr>
         <tr><td>Resist modifier</td><td>−15</td><td>added to the spell's own resist mod; only on resistable offensive spells</td></tr>
+        <tr><td>Mana / endurance</td><td>per category</td><td>stops improving after tier 10 — tier 11 keeps every other gain (patch notes ${Q})</td></tr>
+        <tr><td>Required level</td><td>−1 per 2 tiers</td><td>tiers 10 and 11 are 5 levels lower; applies to casting, memorizing, spell sets, loadouts, combat abilities and disciplines (patch notes ${Q})</td></tr>
         <tr><td>Proc potency</td><td>tier ÷ 2</td><td>combat-innate buffs cast their proc at half the buff's tier (rounded down, caps at proc rank V)</td></tr>
       </tbody>
     </table>
@@ -480,6 +496,8 @@ export function renderUpgradesPage() {
       <li>10% chance per tier to skip reagent costs (100% at tier 10).</li>
       <li>Summon-item spells summon matching-tier items.</li>
       <li>Spellblade, Quickbuff, and Symphonic Aura trigger the upgraded versions.</li>
+      <li>Recourse spells use the rank of the spell that triggered them (Rulers of Kunark).</li>
+      <li>A lower rank of a spell no longer overwrites a higher rank already on the target (Rulers of Kunark).</li>
     </ul>
 
     <p class="muted">Model derived from ${escapeHtml("94")} community tooltip

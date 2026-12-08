@@ -59,7 +59,32 @@ export const RESIST_TYPES = {
   8: "Physical", 9: "Corruption",
 };
 
-export const MAX_LEVEL = 50;
+// Two DIFFERENT ceilings (Rulers of Kunark, 2026-12-08): MAX_LEVEL is the
+// character level cap — every value/duration/slider is evaluated at it.
+// MAX_SPELL_LEVEL is the highest spell min_level a capped character can use:
+// Spell Level ranks lower the required level by floor(rank/2) (X/XI -> -5), so
+// it is MAX_LEVEL + 5 once that ships. Listing/filter queries use it. Python
+// twins: eqltools/spells/level_cap.py (parity-tested).
+export const MAX_LEVEL = 55;
+export const MAX_SPELL_LEVEL = 60;
+
+// Rulers of Kunark (patch notes 2026-12-08): every two Spell Level ranks lower
+// a spell's required level by one (casting, memorizing, sets, loadouts).
+export const reqLevelDrop = (/** @type {number} */ rank) => Math.floor(rank / 2);
+
+// Lowest Spell Level rank that lets a character of `charLevel` use a spell
+// whose base required level is `spellLevel` (0 = usable unupgraded).
+// James's rule: L56 needs rank 2 at L55, L60 needs rank 10.
+export function rankNeeded(/** @type {number} */ spellLevel, charLevel = MAX_LEVEL) {
+  return Math.max(0, 2 * (spellLevel - charLevel));
+}
+
+// Badge for spells above the character cap: "rank N+" with the in-game reading.
+export function rankBadge(/** @type {number} */ spellLevel, charLevel = MAX_LEVEL) {
+  const n = rankNeeded(spellLevel, charLevel);
+  if (!n || spellLevel >= 254) return "";
+  return ` <span class="tag tag-rank" title="Level ${spellLevel} spell: usable at L${charLevel} once upgraded to Spell Level ${n} (each two ranks lower the required level by 1)">rank ${n}+</span>`;
+}
 
 export function targetName(t) { return TARGET_TYPES[t] || `#${t}`; }
 export function resistName(r) { return RESIST_TYPES[r] || `#${r}`; }

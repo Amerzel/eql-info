@@ -1,9 +1,10 @@
 // View renderers. Each function returns an HTML string for a given route's
-// data. All DB queries respect the MAX_LEVEL cap.
+// data. All DB queries respect the MAX_SPELL_LEVEL listing ceiling; values are
+// evaluated at the MAX_LEVEL character cap (see data.js).
 
 import { query, queryOne, dbstr } from "./db.js";
 import {
-  CLASS_NAMES, MAX_LEVEL, SKILLS, SKILL_CATEGORIES, calcSpellValue,
+  CLASS_NAMES, MAX_LEVEL, MAX_SPELL_LEVEL, rankBadge, rankNeeded, reqLevelDrop, SKILLS, SKILL_CATEGORIES, calcSpellValue,
   targetName, resistName, className, spaName, skillName, classSlug, classIndexFromArg,
   displayedValue, capLevel, clampLevel, spellLevelHash, confidenceTier, limitValueLabel,
   EFFECT_BUCKETS, EFFECT_LABELS, EFFECT_DUR, EFFECT_VAL,
@@ -14,7 +15,7 @@ import {
   renderDuration, substitute, modeTag, fmtFloat, fmtSeconds, levelDisplay,
   escapeHtml, durationTicks,
 } from "./text.js";
-import { ROMAN, applyUpgrade, classifyUpgradeCategory, descEffectsAt, levelChip, refreshDescription, refreshDurationStat, refreshValueCells, renderUpgradeControl, upgradeKind } from "./upgrades.js";
+import { ROMAN, TIER_MAX, applyUpgrade, classifyUpgradeCategory, descEffectsAt, levelChip, refreshDescription, refreshDurationStat, refreshValueCells, renderUpgradeControl, upgradeKind } from "./upgrades.js";
 import { DISCLOSURE, formatValue, isPaddingRow, presentEffect, presentationText } from "./presentation.js";
 import { friendlySummary, focusPhrase, petPhrase } from "./friendly.js";
 import { checkStackConflict, spellView } from "./stacking.js";
@@ -204,7 +205,7 @@ export async function renderHome() {
   const totalRow = await queryOne(
     "SELECT COUNT(DISTINCT spell_id) AS c FROM spell_classes " +
     "WHERE min_level <= ? AND verified = 1",
-    [MAX_LEVEL]);
+    [MAX_SPELL_LEVEL]);
   const total = totalRow ? totalRow.c : 0;
 
   const classRows = await query(
@@ -212,7 +213,7 @@ export async function renderHome() {
        FROM spell_classes
       WHERE min_level <= ? AND verified = 1
       GROUP BY class_index`,
-    [MAX_LEVEL]);
+    [MAX_SPELL_LEVEL]);
   const counts = new Map(classRows.map(r => [r.class_index, r.n]));
 
   // Class cards listed alphabetically by display name. Pure-melee classes
@@ -233,7 +234,7 @@ export async function renderHome() {
 
   return `
     <h1>EverQuest Legends — Spell Explorer</h1>
-    <p class="lede">${total.toLocaleString()} spells obtainable at L1–${MAX_LEVEL}.
+    <p class="lede">${total.toLocaleString()} spells obtainable at L1–${MAX_SPELL_LEVEL}.
     Search by name above, jump into a tool below, or browse by class.</p>
     <div class="feature-grid">
       <a class="feature-card feature-primary" href="#/spells">
@@ -271,14 +272,14 @@ export async function renderClass(classIndex, params) {
   const kind = params.get("kind") || "all";
   const good = params.get("good") || "all";
   const lMin = Math.max(1, parseInt(params.get("level_min") || "1", 10) || 1);
-  const lMax = Math.min(MAX_LEVEL,
-                        parseInt(params.get("level_max") || String(MAX_LEVEL), 10)
-                        || MAX_LEVEL);
+  const lMax = Math.min(MAX_SPELL_LEVEL,
+                        parseInt(params.get("level_max") || String(MAX_SPELL_LEVEL), 10)
+                        || MAX_SPELL_LEVEL);
 
   const where = ["sc.class_index = ?", "sc.min_level <= ?",
                  "sc.min_level >= ?", "sc.min_level <= ?",
                  "sc.verified = 1"];
-  const args = [classIndex, MAX_LEVEL, lMin, lMax];
+  const args = [classIndex, MAX_SPELL_LEVEL, lMin, lMax];
   if (kind === "spells") where.push("s.is_discipline = 0");
   else if (kind === "disc") where.push("s.is_discipline = 1");
   if (good === "buff") where.push("s.good_effect IN (1, 2)");
@@ -338,10 +339,10 @@ export async function renderClass(classIndex, params) {
           </select>
         </label>
         <label>Level min:
-          <input type="number" name="level_min" value="${lMin}" min="1" max="${MAX_LEVEL}" style="width:5em">
+          <input type="number" name="level_min" value="${lMin}" min="1" max="${MAX_SPELL_LEVEL}" style="width:5em">
         </label>
         <label>Level max:
-          <input type="number" name="level_max" value="${lMax}" min="1" max="${MAX_LEVEL}" style="width:5em">
+          <input type="number" name="level_max" value="${lMax}" min="1" max="${MAX_SPELL_LEVEL}" style="width:5em">
         </label>
         <button type="submit">Apply</button>
         <a href="#/class/${classSlug(classIndex)}" class="muted">reset</a>
@@ -349,11 +350,14 @@ export async function renderClass(classIndex, params) {
     </form>`;
 
   let body = "";
+  let aboveCapShown = false;
   for (const lvl of [...byLevel.keys()].sort((a, b) => a - b)) {
     const items = byLevel.get(lvl).map(sp => {
       const hasDuration = sp.buff_duration > 0 || sp.buff_duration_formula > 0;
       const tags = [];
       if (sp.is_discipline) tags.push('<span class="tag tag-disc">disc</span>');
+      // Rank-gated (L56-60) rows: the level-block heading carries the rank, so
+      // no per-row badge here; the block itself is styled (.rank-gated).
       // teleport_zone is dual-use: pet summons store the pet template here
       // (always "PCPet..." prefix), real teleport spells store a zone short
       // name like "northkarana" or "qrg". Only flag the latter as port.
@@ -377,8 +381,17 @@ export async function renderClass(classIndex, params) {
         ${shortTargetCell(sp.target_type, sp.aoe_duration)}
       </tr>`;
     }).join("");
-    body += `<section class="level-block">
-      <h2>Level ${levelDisplay(lvl)}</h2>
+    const need = lvl < 254 ? rankNeeded(lvl) : 0;
+    if (need && !aboveCapShown) {
+      aboveCapShown = true;
+      body += `<div class="above-cap-divider">
+        <h2>Above the level cap: L${MAX_LEVEL + 1}–${MAX_SPELL_LEVEL}</h2>
+        <p>Castable at level ${MAX_LEVEL} once the spell is upgraded: every two Spell Level
+        ranks lower its required level by 1, so an L${MAX_LEVEL + 1} spell needs rank 2 and an
+        L${MAX_SPELL_LEVEL} spell needs rank ${rankNeeded(MAX_SPELL_LEVEL)}.</p></div>`;
+    }
+    body += `<section class="level-block${need ? " rank-gated" : ""}">
+      <h2>Level ${levelDisplay(lvl)}${need ? ` <span class="rank-need">needs Spell Level rank ${need}+</span>` : ""}</h2>
       <table class="spell-table t-class">
         <colgroup><col class="c-icon"><col class="c-name"><col class="c-eff"><col
           class="c-cat"><col class="c-num"><col class="c-num"><col class="c-dur"><col
@@ -547,8 +560,8 @@ export async function renderBrowse(params) {
   const clsSet = new Set(clsIdxs);
   const good = params.get("good") || "all";
   const lMin = Math.max(1, parseInt(params.get("level_min") || "1", 10) || 1);
-  const lMax = Math.min(MAX_LEVEL,
-                        parseInt(params.get("level_max") || String(MAX_LEVEL), 10) || MAX_LEVEL);
+  const lMax = Math.min(MAX_SPELL_LEVEL,
+                        parseInt(params.get("level_max") || String(MAX_SPELL_LEVEL), 10) || MAX_SPELL_LEVEL);
   const lineId = parseInt(params.get("line") || "0", 10) || 0;
   const effect = params.get("effect") || "";
   const sort = BROWSE_SORTS[params.get("sort")] ? params.get("sort") : "level";
@@ -557,7 +570,7 @@ export async function renderBrowse(params) {
   // Spells only — disciplines are out of scope for this page.
   const where = ["sc.verified = 1", "s.is_discipline = 0",
                  "sc.min_level <= ?", "sc.min_level >= ?", "sc.min_level <= ?"];
-  const args = [MAX_LEVEL, lMin, lMax];
+  const args = [MAX_SPELL_LEVEL, lMin, lMax];
   if (clsIdxs.length) {
     where.push(`sc.class_index IN (${clsIdxs.map(() => "?").join(",")})`);
     args.push(...clsIdxs);
@@ -612,7 +625,7 @@ export async function renderBrowse(params) {
   let classSpas = null, classBuckets = null;
   if (clsIdxs.length) {
     const ph = clsIdxs.map(() => "?").join(",");
-    const cargs = [...clsIdxs, MAX_LEVEL];
+    const cargs = [...clsIdxs, MAX_SPELL_LEVEL];
     const cwhere = `sc.verified=1 AND s.is_discipline=0 AND sc.class_index IN (${ph}) AND sc.min_level<=?`;
     const spaRows = await query(
       `SELECT DISTINCT se.effect_id FROM spell_effects se
@@ -696,8 +709,8 @@ export async function renderBrowse(params) {
             <option value="buff"${sel(good, "buff")}>Beneficial</option>
             <option value="det"${sel(good, "det")}>Detrimental</option>
           </select></label>
-        <label>Level min: <input type="number" name="level_min" value="${lMin}" min="1" max="${MAX_LEVEL}" style="width:5em"></label>
-        <label>Level max: <input type="number" name="level_max" value="${lMax}" min="1" max="${MAX_LEVEL}" style="width:5em"></label>
+        <label>Level min: <input type="number" name="level_min" value="${lMin}" min="1" max="${MAX_SPELL_LEVEL}" style="width:5em"></label>
+        <label>Level max: <input type="number" name="level_max" value="${lMax}" min="1" max="${MAX_SPELL_LEVEL}" style="width:5em"></label>
         <button type="submit">Apply</button>
         <a href="#/spells" class="muted">reset</a>
       </div>
@@ -718,8 +731,8 @@ export async function renderBrowse(params) {
       .map(x => escapeHtml(`${CLASS_ABBR[x.ci] || x.ci} ${x.lv}`)).join(" · ");
     const cat = catMap.get(sp.id) || {};
     const effText = friendlySummary(effMap.get(sp.id) || [], sp.min_level, sp, browseResolvers, MAX_LEVEL);
-    return `<tr>
-      <td>${levelDisplay(sp.min_level)}</td>
+    return `<tr${rankNeeded(sp.min_level) && sp.min_level < 254 ? ' class="rank-gated"' : ""}>
+      <td>${levelDisplay(sp.min_level)}${rankBadge(sp.min_level)}</td>
       <td>${iconImg(sp.new_icon)}</td>
       <td><a href="#/spell/${sp.id}">${escapeHtml(sp.name)}</a> ${tags.join(" ")}</td>
       <td class="muted">${classCell}</td>
@@ -777,7 +790,7 @@ export async function renderSpell(spellId, params) {
   // Caster-level slider selection (1..MAX_LEVEL), from the URL hash so it is
   // shareable and survives reload. Defaults to MAX_LEVEL (no behavior change).
   const selLevel = clampLevel(params && params.get("level"), MAX_LEVEL);
-  const selUpgrade = Math.max(0, Math.min(+(params && params.get("upgrade")) || 0, 10));
+  const selUpgrade = Math.max(0, Math.min(+(params && params.get("upgrade")) || 0, TIER_MAX));
   const spell = await queryOne("SELECT * FROM spells WHERE id = ?", [spellId]);
   if (!spell) return `<p>Spell #${spellId} not found.</p>`;
   const effects = await query(
@@ -785,7 +798,7 @@ export async function renderSpell(spellId, params) {
   const classes = await query(
     `SELECT class_index, class_name, min_level FROM spell_classes
       WHERE spell_id = ? AND min_level <= ?
-      ORDER BY min_level, class_index`, [spellId, MAX_LEVEL]);
+      ORDER BY min_level, class_index`, [spellId, MAX_SPELL_LEVEL]);
   const msgs = await queryOne(
     "SELECT * FROM spell_messages WHERE spell_id = ?", [spellId]);
   let groupSiblings = [];
@@ -938,8 +951,10 @@ export async function renderSpell(spellId, params) {
   const classesHtml = classes.length ? `
     <table class="kv">${classes.map(c => `<tr>
       <th><a href="#/class/${classSlug(c.class_index)}">${escapeHtml(c.class_name)}</a></th>
-      <td>L${levelDisplay(c.min_level)}</td></tr>`).join("")}</table>`
-    : `<p class="muted">No player classes can cast this at L≤${MAX_LEVEL}.</p>`;
+      <td>L${levelDisplay(c.min_level)}${rankNeeded(c.min_level) && c.min_level < 254
+        ? ` <span class="lvl-reduced" title="In-game: the class line shows the rank-reduced level in green">(${MAX_LEVEL} at rank ${rankNeeded(c.min_level)})</span>`
+        : ""}</td></tr>`).join("")}</table>`
+    : `<p class="muted">No player classes can cast this at L≤${MAX_SPELL_LEVEL}.</p>`;
 
   const lineHtml = groupSiblings.length > 1 ? `
     <h2>Ranks</h2>
@@ -952,7 +967,7 @@ export async function renderSpell(spellId, params) {
     `SELECT s.id, s.name, MIN(sc.min_level) AS lvl
        FROM spells s JOIN spell_classes sc ON sc.spell_id = s.id
       WHERE s.spell_category = ? AND sc.verified = 1 AND sc.min_level <= ?
-      GROUP BY s.id ORDER BY lvl, s.id`, [spell.spell_category, MAX_LEVEL]) : [];
+      GROUP BY s.id ORDER BY lvl, s.id`, [spell.spell_category, MAX_SPELL_LEVEL]) : [];
   const lineMatesHtml = (catText && lineMates.length > 1) ? `
     <h2>Spell line — ${escapeHtml(catText)}</h2>
     <ul class="line">${lineMates.map(s => `<li${s.id === spell.id ? ' class="current"' : ''}>
@@ -1077,8 +1092,8 @@ async function stackingPanel(spell) {
   const replacedBy = [], blocks = [], blockedBy = [];
   for (const other of corpus) {
     if (other.view.id === spell.id) continue;
-    const out = checkStackConflict(mine.view, other.view, 50, 50);   // other cast over me
-    const back = checkStackConflict(other.view, mine.view, 50, 50); // me cast over other
+    const out = checkStackConflict(mine.view, other.view, MAX_LEVEL, MAX_LEVEL);   // other cast over me
+    const back = checkStackConflict(other.view, mine.view, MAX_LEVEL, MAX_LEVEL); // me cast over other
     if (out === 1) replacedBy.push(other);
     if (out === -1) blocks.push(other);
     if (back === -1) blockedBy.push(other);
@@ -1163,10 +1178,10 @@ export async function renderEffect(eid) {
         AND EXISTS (SELECT 1 FROM spell_classes sc
                     WHERE sc.spell_id = s.id AND sc.min_level <= ?)
       ORDER BY s.name LIMIT 500`,
-    [eid, MAX_LEVEL]);
+    [eid, MAX_SPELL_LEVEL]);
   return `<nav class="breadcrumb"><a href="#/">Classes</a> › Effect ${escapeHtml(spaName(eid))}</nav>
     <h1>Spells using ${escapeHtml(spaName(eid))} <span class="muted">#${eid}</span></h1>
-    <p class="muted">First 500 spells matching this spell-affect, restricted to L≤${MAX_LEVEL}.\n      Raw field values shown verbatim (unverified corpus). ${DISCLOSURE}</p>
+    <p class="muted">First 500 spells matching this spell-affect, restricted to L≤${MAX_SPELL_LEVEL}.\n      Raw field values shown verbatim (unverified corpus). ${DISCLOSURE}</p>
     <table class="spell-table">
       <thead><tr><th>Icon</th><th>Name</th><th>Slot</th>
         <th>Raw Base</th><th>Raw Limit</th><th>Formula</th><th>Raw Max</th></tr></thead>
@@ -1190,7 +1205,7 @@ export async function renderSkills() {
     `SELECT s.skill, COUNT(DISTINCT s.id) AS c
        FROM spells s JOIN spell_classes sc ON sc.spell_id = s.id
       WHERE sc.min_level <= ?
-      GROUP BY s.skill`, [MAX_LEVEL]);
+      GROUP BY s.skill`, [MAX_SPELL_LEVEL]);
   const countMap = new Map(counts.map(r => [r.skill, r.c]));
   const all = new Set();
   const groups = Object.entries(SKILL_CATEGORIES).map(([cat, ids]) => {
@@ -1232,7 +1247,7 @@ export async function renderSkill(skillId) {
       WHERE s.skill = ? AND sc.min_level <= ?
       GROUP BY s.id
       ORDER BY first_level, s.name`,
-    [skillId, MAX_LEVEL]);
+    [skillId, MAX_SPELL_LEVEL]);
   return `<nav class="breadcrumb"><a href="#/">Classes</a> ›
       <a href="#/skills">Skills</a> › ${escapeHtml(info.name)}</nav>
     <h1>${escapeHtml(info.name)}</h1>
@@ -1249,7 +1264,7 @@ export async function renderSkill(skillId) {
         <td>${r.mana}</td><td>${r.endurance_cost}</td>
         <td>${fmtSeconds(r.cast_time)}s</td>
       </tr>`).join("")}</tbody></table>`
-      : '<p class="muted">No spells/disciplines reference this skill in EQL data at L≤' + MAX_LEVEL + '.</p>'}`;
+      : '<p class="muted">No spells/disciplines reference this skill in EQL data at L≤' + MAX_SPELL_LEVEL + '.</p>'}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1404,7 +1419,10 @@ export async function renderSearch(params) {
 // replaces or conflicts with. The full verdict matrix is computed anyway, so
 // richer conflict views can be added without reworking the engine plumbing.
 
-async function stacksCandidates(clsIdxs, level, pool) {
+async function stacksCandidates(clsIdxs, level, pool, upg = 0) {
+  // Rulers of Kunark: a Spell Level of `upg` lowers every spell's required
+  // level by floor(upg/2), so spells up to level + that drop are usable.
+  const spellCeiling = Math.min(MAX_SPELL_LEVEL, level + reqLevelDrop(upg));
   const ph = clsIdxs.map(() => "?").join(",");
   const goodPred = pool === "det" ? "s.good_effect = 0" : "s.good_effect IN (1, 2)";
   // "party" = buffs placeable on one of YOUR characters (self/single/friendly/
@@ -1428,7 +1446,7 @@ async function stacksCandidates(clsIdxs, level, pool) {
         AND sc.class_index IN (${ph}) AND sc.min_level <= ?
         AND ${goodPred} AND ${targPred}
         AND ${durPred}
-      GROUP BY s.id ORDER BY s.name`, [...clsIdxs, level]);
+      GROUP BY s.id ORDER BY s.name`, [...clsIdxs, spellCeiling]);
   if (!rows.length) return { rows, effMap: new Map(), bardSet: new Set() };
   const ids = rows.map(r => r.id);
   const sub = ids.map(() => "?").join(",");
@@ -1452,7 +1470,7 @@ export async function renderStacks(params) {
     .filter(i => Number.isInteger(i) && i >= 0 && i <= 15))];
   const level = Math.min(MAX_LEVEL,
     Math.max(1, parseInt(params.get("level") || String(MAX_LEVEL), 10) || MAX_LEVEL));
-  const upg = Math.min(10, Math.max(0, parseInt(params.get("upg") || "0", 10) || 0));
+  const upg = Math.min(TIER_MAX, Math.max(0, parseInt(params.get("upg") || "0", 10) || 0));
   const mode = params.get("mode") === "det" ? "det" : "buffs";
 
   const classOption = (selIdx) => `<option value="">(pick)</option>` +
@@ -1482,7 +1500,7 @@ export async function renderStacks(params) {
         <label>at level <input type="number" name="level" value="${level}" min="1" max="${MAX_LEVEL}" style="width:5em"></label>
         <label title="apply the upgrade model as if EVERY spell were at this Spell Level (0 = unupgraded client values)">Spell Level
           <output data-stacks-upg-out>${upg ? ROMAN[upg] : "0"}</output>
-          <input type="range" name="upg" value="${upg}" min="0" max="10" step="1"
+          <input type="range" name="upg" value="${upg}" min="0" max="${TIER_MAX}" step="1"
             data-stacks-upg style="width:9em;vertical-align:middle"
             aria-label="Spell Level (upgrade tier for every spell)"></label>
       </div>
@@ -1510,7 +1528,7 @@ export async function renderStacks(params) {
   const parts = [];
   let partyTail = "";
   for (const [pool, heading] of pools) {
-    const { rows, effMap, bardSet } = await stacksCandidates(clsIdxs, level, pool);
+    const { rows, effMap, bardSet } = await stacksCandidates(clsIdxs, level, pool, upg);
     if (!rows.length) continue;
     const sec = await stacksSection(rows, effMap, bardSet, clsIdxs, level,
       pool === "party" ? "party" : pool === "det" ? "det" : null, upg);
@@ -1865,7 +1883,7 @@ async function stacksSection(rows, effMap, bardSet, clsIdxs, level, layout, upg 
         won't stack with: ${conflicts.map(x =>
           `<a href="#/spell/${x}">${escapeHtml(byId.get(x).name)}</a>`).join(", ")}</div>` : "";
     const parent = `<tr>${cells(r,
-      `<a href="#/spell/${r.id}">${escapeHtml(r.name)}</a>${chip}${conflictNote}`)}</tr>`;
+      `<a href="#/spell/${r.id}">${escapeHtml(r.name)}</a>${rankBadge(r.min_level, level)}${chip}${conflictNote}`)}</tr>`;
     const subs = reps.map(x => `<tr class="stack-sub" data-fold-of="${r.id}" hidden>
       ${cells(x, `<span class="stack-sub-mark">↳</span> <a href="#/spell/${x.id}">${escapeHtml(x.name)}</a>`)}</tr>`).join("");
     return parent + subs;

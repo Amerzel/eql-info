@@ -1,6 +1,6 @@
 {
   "note": "All spells_us.txt fields are parsed and exported verbatim. The trailing pipe-delimited field is the effects blob (exported as the 'effects' array with effect_name labels). Messages come from spells_us_str.txt.",
-  "raw_field_count": 173,
+  "raw_field_count": 191,
   "fields": [
     {
       "raw_index": 0,
@@ -284,7 +284,7 @@
     },
     {
       "raw_index": 74,
-      "name": "npc_no_cast",
+      "name": "eql_new_5",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -292,7 +292,7 @@
     },
     {
       "raw_index": 75,
-      "name": "new_icon",
+      "name": "npc_no_cast",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -300,7 +300,7 @@
     },
     {
       "raw_index": 76,
-      "name": "spell_anim",
+      "name": "new_icon",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -308,7 +308,7 @@
     },
     {
       "raw_index": 77,
-      "name": "uninterruptable",
+      "name": "spell_anim",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -316,7 +316,7 @@
     },
     {
       "raw_index": 78,
-      "name": "resist_difficulty",
+      "name": "uninterruptable",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -324,7 +324,7 @@
     },
     {
       "raw_index": 79,
-      "name": "unstackable_dot",
+      "name": "resist_difficulty",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -332,7 +332,7 @@
     },
     {
       "raw_index": 80,
-      "name": "deletable",
+      "name": "unstackable_dot",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -340,7 +340,7 @@
     },
     {
       "raw_index": 81,
-      "name": "recourse_link",
+      "name": "deletable",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -348,7 +348,7 @@
     },
     {
       "raw_index": 82,
-      "name": "no_partial_resist",
+      "name": "recourse_link",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -356,7 +356,7 @@
     },
     {
       "raw_index": 83,
-      "name": "small_targets_only",
+      "name": "no_partial_resist",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -364,7 +364,7 @@
     },
     {
       "raw_index": 84,
-      "name": "uses_persistent_particles_or_short_buff",
+      "name": "small_targets_only",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -372,7 +372,7 @@
     },
     {
       "raw_index": 85,
-      "name": "description_id",
+      "name": "uses_persistent_particles_or_short_buff",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -380,7 +380,7 @@
     },
     {
       "raw_index": 86,
-      "name": "type_description_id",
+      "name": "description_id",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -388,7 +388,7 @@
     },
     {
       "raw_index": 87,
-      "name": "effect_description_id",
+      "name": "type_description_id",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -396,7 +396,7 @@
     },
     {
       "raw_index": 88,
-      "name": "secondary_category_2",
+      "name": "effect_description_id",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -404,7 +404,7 @@
     },
     {
       "raw_index": 89,
-      "name": "npc_no_los",
+      "name": "secondary_category_2",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -412,7 +412,7 @@
     },
     {
       "raw_index": 90,
-      "name": "feedbackable",
+      "name": "npc_no_los",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -420,7 +420,7 @@
     },
     {
       "raw_index": 91,
-      "name": "reflectable",
+      "name": "feedbackable",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -428,7 +428,7 @@
     },
     {
       "raw_index": 92,
-      "name": "bonus_hate",
+      "name": "reflectable",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -436,7 +436,7 @@
     },
     {
       "raw_index": 93,
-      "name": "resist_per_level",
+      "name": "bonus_hate",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -444,7 +444,7 @@
     },
     {
       "raw_index": 94,
-      "name": "resist_cap",
+      "name": "resist_per_level",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -452,7 +452,7 @@
     },
     {
       "raw_index": 95,
-      "name": "ldon_trap",
+      "name": "resist_cap",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -460,7 +460,7 @@
     },
     {
       "raw_index": 96,
-      "name": "endurance_cost",
+      "name": "ldon_trap",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -468,7 +468,7 @@
     },
     {
       "raw_index": 97,
-      "name": "timer_id",
+      "name": "endurance_cost",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -476,7 +476,7 @@
     },
     {
       "raw_index": 98,
-      "name": "is_discipline",
+      "name": "timer_id",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -484,7 +484,7 @@
     },
     {
       "raw_index": 99,
-      "name": "hate_added",
+      "name": "is_discipline",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -492,7 +492,7 @@
     },
     {
       "raw_index": 100,
-      "name": "endurance_upkeep",
+      "name": "hate_added",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -500,7 +500,7 @@
     },
     {
       "raw_index": 101,
-      "name": "hit_number_type",
+      "name": "endurance_upkeep",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -508,7 +508,7 @@
     },
     {
       "raw_index": 102,
-      "name": "hit_number",
+      "name": "hit_number_type",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -516,7 +516,7 @@
     },
     {
       "raw_index": 103,
-      "name": "eql_upgrade_placeholder",
+      "name": "hit_number",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -524,7 +524,7 @@
     },
     {
       "raw_index": 104,
-      "name": "pvp_resist_base",
+      "name": "eql_upgrade_placeholder",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -532,7 +532,7 @@
     },
     {
       "raw_index": 105,
-      "name": "pvp_resist_per_level",
+      "name": "pvp_resist_base",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -540,7 +540,7 @@
     },
     {
       "raw_index": 106,
-      "name": "pvp_resist_cap",
+      "name": "pvp_resist_per_level",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -548,7 +548,7 @@
     },
     {
       "raw_index": 107,
-      "name": "pvp_duration",
+      "name": "pvp_resist_cap",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -556,7 +556,7 @@
     },
     {
       "raw_index": 108,
-      "name": "pvp_duration_cap",
+      "name": "pvp_duration",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -564,7 +564,7 @@
     },
     {
       "raw_index": 109,
-      "name": "pcnpc_only_flag",
+      "name": "pvp_duration_cap",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -572,7 +572,7 @@
     },
     {
       "raw_index": 110,
-      "name": "cast_not_standing",
+      "name": "pcnpc_only_flag",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -580,7 +580,7 @@
     },
     {
       "raw_index": 111,
-      "name": "can_mgb",
+      "name": "cast_not_standing",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -588,7 +588,7 @@
     },
     {
       "raw_index": 112,
-      "name": "dispel_flag",
+      "name": "can_mgb",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -596,7 +596,7 @@
     },
     {
       "raw_index": 113,
-      "name": "npc_category",
+      "name": "dispel_flag",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -604,7 +604,7 @@
     },
     {
       "raw_index": 114,
-      "name": "npc_usefulness",
+      "name": "npc_category",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -612,7 +612,7 @@
     },
     {
       "raw_index": 115,
-      "name": "min_resist",
+      "name": "npc_usefulness",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -620,7 +620,7 @@
     },
     {
       "raw_index": 116,
-      "name": "max_resist",
+      "name": "min_resist",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -628,7 +628,7 @@
     },
     {
       "raw_index": 117,
-      "name": "viral_targets",
+      "name": "max_resist",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -636,7 +636,7 @@
     },
     {
       "raw_index": 118,
-      "name": "viral_timer",
+      "name": "viral_targets",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -644,7 +644,7 @@
     },
     {
       "raw_index": 119,
-      "name": "nimbus_effect",
+      "name": "viral_timer",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -652,6 +652,14 @@
     },
     {
       "raw_index": 120,
+      "name": "nimbus_effect",
+      "type": "int",
+      "array_len": 1,
+      "decoded": false,
+      "label_field": null
+    },
+    {
+      "raw_index": 121,
       "name": "directional_start",
       "type": "float",
       "array_len": 1,
@@ -659,7 +667,7 @@
       "label_field": null
     },
     {
-      "raw_index": 121,
+      "raw_index": 122,
       "name": "directional_end",
       "type": "float",
       "array_len": 1,
@@ -667,7 +675,7 @@
       "label_field": null
     },
     {
-      "raw_index": 122,
+      "raw_index": 123,
       "name": "sneak",
       "type": "int",
       "array_len": 1,
@@ -675,7 +683,7 @@
       "label_field": null
     },
     {
-      "raw_index": 123,
+      "raw_index": 124,
       "name": "not_focusable",
       "type": "int",
       "array_len": 1,
@@ -683,7 +691,7 @@
       "label_field": null
     },
     {
-      "raw_index": 124,
+      "raw_index": 125,
       "name": "no_detrimental_spell_aggro",
       "type": "int",
       "array_len": 1,
@@ -691,7 +699,7 @@
       "label_field": null
     },
     {
-      "raw_index": 125,
+      "raw_index": 126,
       "name": "show_wear_off_message",
       "type": "int",
       "array_len": 1,
@@ -699,7 +707,7 @@
       "label_field": null
     },
     {
-      "raw_index": 126,
+      "raw_index": 127,
       "name": "suspendable",
       "type": "int",
       "array_len": 1,
@@ -707,7 +715,7 @@
       "label_field": null
     },
     {
-      "raw_index": 127,
+      "raw_index": 128,
       "name": "viral_range",
       "type": "int",
       "array_len": 1,
@@ -715,7 +723,7 @@
       "label_field": null
     },
     {
-      "raw_index": 128,
+      "raw_index": 129,
       "name": "song_cap",
       "type": "int",
       "array_len": 1,
@@ -723,7 +731,7 @@
       "label_field": null
     },
     {
-      "raw_index": 129,
+      "raw_index": 130,
       "name": "stacks_with_self",
       "type": "int",
       "array_len": 1,
@@ -731,7 +739,7 @@
       "label_field": null
     },
     {
-      "raw_index": 130,
+      "raw_index": 131,
       "name": "not_shown_to_player",
       "type": "int",
       "array_len": 1,
@@ -739,7 +747,7 @@
       "label_field": null
     },
     {
-      "raw_index": 131,
+      "raw_index": 132,
       "name": "no_block",
       "type": "int",
       "array_len": 1,
@@ -747,7 +755,7 @@
       "label_field": null
     },
     {
-      "raw_index": 132,
+      "raw_index": 133,
       "name": "anim_variation",
       "type": "int",
       "array_len": 1,
@@ -755,7 +763,7 @@
       "label_field": null
     },
     {
-      "raw_index": 133,
+      "raw_index": 134,
       "name": "spell_group",
       "type": "int",
       "array_len": 1,
@@ -763,7 +771,7 @@
       "label_field": null
     },
     {
-      "raw_index": 134,
+      "raw_index": 135,
       "name": "rank",
       "type": "int",
       "array_len": 1,
@@ -771,7 +779,7 @@
       "label_field": null
     },
     {
-      "raw_index": 135,
+      "raw_index": 136,
       "name": "no_resist",
       "type": "int",
       "array_len": 1,
@@ -779,7 +787,7 @@
       "label_field": null
     },
     {
-      "raw_index": 136,
+      "raw_index": 137,
       "name": "allow_spellscribe",
       "type": "int",
       "array_len": 1,
@@ -787,7 +795,7 @@
       "label_field": null
     },
     {
-      "raw_index": 137,
+      "raw_index": 138,
       "name": "cast_restriction",
       "type": "int",
       "array_len": 1,
@@ -795,7 +803,7 @@
       "label_field": null
     },
     {
-      "raw_index": 138,
+      "raw_index": 139,
       "name": "allow_rest",
       "type": "int",
       "array_len": 1,
@@ -803,7 +811,7 @@
       "label_field": null
     },
     {
-      "raw_index": 139,
+      "raw_index": 140,
       "name": "can_cast_in_combat",
       "type": "int",
       "array_len": 1,
@@ -811,7 +819,7 @@
       "label_field": null
     },
     {
-      "raw_index": 140,
+      "raw_index": 141,
       "name": "can_cast_out_of_combat",
       "type": "int",
       "array_len": 1,
@@ -819,7 +827,7 @@
       "label_field": null
     },
     {
-      "raw_index": 141,
+      "raw_index": 142,
       "name": "show_dot_message",
       "type": "int",
       "array_len": 1,
@@ -827,7 +835,7 @@
       "label_field": null
     },
     {
-      "raw_index": 142,
+      "raw_index": 143,
       "name": "invalid",
       "type": "int",
       "array_len": 1,
@@ -835,7 +843,7 @@
       "label_field": null
     },
     {
-      "raw_index": 143,
+      "raw_index": 144,
       "name": "aoe_max_targets",
       "type": "int",
       "array_len": 1,
@@ -843,7 +851,7 @@
       "label_field": null
     },
     {
-      "raw_index": 144,
+      "raw_index": 145,
       "name": "no_heal_damage_item_mod",
       "type": "int",
       "array_len": 1,
@@ -851,7 +859,7 @@
       "label_field": null
     },
     {
-      "raw_index": 145,
+      "raw_index": 146,
       "name": "caster_requirement_id",
       "type": "int",
       "array_len": 1,
@@ -859,7 +867,7 @@
       "label_field": null
     },
     {
-      "raw_index": 146,
+      "raw_index": 147,
       "name": "spell_class",
       "type": "int",
       "array_len": 1,
@@ -867,7 +875,7 @@
       "label_field": null
     },
     {
-      "raw_index": 147,
+      "raw_index": 148,
       "name": "spell_subclass",
       "type": "int",
       "array_len": 1,
@@ -875,7 +883,7 @@
       "label_field": null
     },
     {
-      "raw_index": 148,
+      "raw_index": 149,
       "name": "ai_valid_targets",
       "type": "int",
       "array_len": 1,
@@ -883,7 +891,7 @@
       "label_field": null
     },
     {
-      "raw_index": 149,
+      "raw_index": 150,
       "name": "persist_death",
       "type": "int",
       "array_len": 1,
@@ -891,7 +899,7 @@
       "label_field": null
     },
     {
-      "raw_index": 150,
+      "raw_index": 151,
       "name": "base_effects_focus_slope",
       "type": "float",
       "array_len": 1,
@@ -899,7 +907,7 @@
       "label_field": null
     },
     {
-      "raw_index": 151,
+      "raw_index": 152,
       "name": "base_effects_focus_offset",
       "type": "float",
       "array_len": 1,
@@ -907,7 +915,7 @@
       "label_field": null
     },
     {
-      "raw_index": 152,
+      "raw_index": 153,
       "name": "min_distance",
       "type": "float",
       "array_len": 1,
@@ -915,7 +923,7 @@
       "label_field": null
     },
     {
-      "raw_index": 153,
+      "raw_index": 154,
       "name": "min_distance_mod",
       "type": "float",
       "array_len": 1,
@@ -923,7 +931,7 @@
       "label_field": null
     },
     {
-      "raw_index": 154,
+      "raw_index": 155,
       "name": "max_distance",
       "type": "float",
       "array_len": 1,
@@ -931,7 +939,7 @@
       "label_field": null
     },
     {
-      "raw_index": 155,
+      "raw_index": 156,
       "name": "max_distance_mod",
       "type": "float",
       "array_len": 1,
@@ -939,7 +947,7 @@
       "label_field": null
     },
     {
-      "raw_index": 156,
+      "raw_index": 157,
       "name": "min_range",
       "type": "float",
       "array_len": 1,
@@ -947,7 +955,7 @@
       "label_field": null
     },
     {
-      "raw_index": 157,
+      "raw_index": 158,
       "name": "no_remove",
       "type": "int",
       "array_len": 1,
@@ -955,7 +963,7 @@
       "label_field": null
     },
     {
-      "raw_index": 158,
+      "raw_index": 159,
       "name": "spell_recourse_type",
       "type": "int",
       "array_len": 1,
@@ -963,7 +971,7 @@
       "label_field": null
     },
     {
-      "raw_index": 159,
+      "raw_index": 160,
       "name": "only_during_fast_regen",
       "type": "int",
       "array_len": 1,
@@ -971,7 +979,7 @@
       "label_field": null
     },
     {
-      "raw_index": 160,
+      "raw_index": 161,
       "name": "is_beta_only",
       "type": "int",
       "array_len": 1,
@@ -979,7 +987,7 @@
       "label_field": null
     },
     {
-      "raw_index": 161,
+      "raw_index": 162,
       "name": "spell_subgroup",
       "type": "int",
       "array_len": 1,
@@ -987,7 +995,7 @@
       "label_field": null
     },
     {
-      "raw_index": 162,
+      "raw_index": 163,
       "name": "eql_new_2",
       "type": "int",
       "array_len": 1,
@@ -995,7 +1003,7 @@
       "label_field": null
     },
     {
-      "raw_index": 163,
+      "raw_index": 164,
       "name": "eql_new_3",
       "type": "float",
       "array_len": 1,
@@ -1003,7 +1011,7 @@
       "label_field": null
     },
     {
-      "raw_index": 164,
+      "raw_index": 165,
       "name": "eql_new_4",
       "type": "float",
       "array_len": 1,
@@ -1011,7 +1019,7 @@
       "label_field": null
     },
     {
-      "raw_index": 165,
+      "raw_index": 166,
       "name": "spell_category",
       "type": "int",
       "array_len": 1,
@@ -1019,7 +1027,7 @@
       "label_field": null
     },
     {
-      "raw_index": 166,
+      "raw_index": 167,
       "name": "eql_reserved_1",
       "type": "int",
       "array_len": 1,
@@ -1027,7 +1035,7 @@
       "label_field": null
     },
     {
-      "raw_index": 167,
+      "raw_index": 168,
       "name": "eql_pet_template",
       "type": "int",
       "array_len": 1,
@@ -1035,7 +1043,7 @@
       "label_field": null
     },
     {
-      "raw_index": 168,
+      "raw_index": 169,
       "name": "eql_reserved_2",
       "type": "int",
       "array_len": 1,
@@ -1043,7 +1051,7 @@
       "label_field": null
     },
     {
-      "raw_index": 169,
+      "raw_index": 170,
       "name": "eql_reserved_3",
       "type": "int",
       "array_len": 1,
@@ -1051,7 +1059,7 @@
       "label_field": null
     },
     {
-      "raw_index": 170,
+      "raw_index": 171,
       "name": "eql_reserved_4",
       "type": "int",
       "array_len": 1,
@@ -1059,8 +1067,24 @@
       "label_field": null
     },
     {
-      "raw_index": 171,
+      "raw_index": 172,
       "name": "ritual_eligible",
+      "type": "int",
+      "array_len": 1,
+      "decoded": false,
+      "label_field": null
+    },
+    {
+      "raw_index": 173,
+      "name": "eql_new_6",
+      "type": "int",
+      "array_len": 16,
+      "decoded": false,
+      "label_field": null
+    },
+    {
+      "raw_index": 189,
+      "name": "eql_new_7",
       "type": "int",
       "array_len": 1,
       "decoded": false,
@@ -1081,10 +1105,10 @@
   "undecoded": {
     "deities": "16-slot raw array; no deity-name table available — emitted as integers.",
     "eql_new_1..4": "EQL-custom fields, meaning undetermined — emitted verbatim.",
-    "ritual_eligible": "col 171: 1 = portal-type spell castable as a Ritual (Rituals feature, 2026-05 patch); set on 55 travel spells.",
-    "eql_pet_template": "col 167: pet template id (177700=Mage, 177701=Necro, 177702=Ench pets); 0 if not a pet summon.",
-    "eql_reserved_1..4": "cols 166, 168-170: EQL-only, constant across observed spells (0, -1, -1, -1).",
-    "effects_blob": "col 172: the trailing pipe-delimited effects blob (exported as the 'effects' array).",
+    "ritual_eligible": "col 172: 1 = portal-type spell castable as a Ritual (Rituals feature, 2026-05 patch); set on 55 travel spells.",
+    "eql_pet_template": "col 168: pet template id (177700=Mage, 177701=Necro, 177702=Ench pets); 0 if not a pet summon.",
+    "eql_reserved_1..4": "cols 167, 169-171: EQL-only, constant across observed spells (0, -1, -1, -1).",
+    "effects_blob": "col 190: the trailing pipe-delimited effects blob (exported as the 'effects' array).",
     "classes": "16-slot raw min-level array (255 = N/A); see class_availability for the decoded form."
   }
 }

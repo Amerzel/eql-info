@@ -8,7 +8,7 @@
 // example links, and the gotcha callouts.
 
 import { query } from "./db.js";
-import { MAX_LEVEL, TARGET_TYPES, targetName } from "./data.js";
+import { MAX_SPELL_LEVEL, TARGET_TYPES, targetName } from "./data.js";
 import { escapeHtml } from "./text.js";
 
 // EQEmu spdat.h SpellTargetType names (51/52 post-enum; 56 EQL-only).
@@ -70,7 +70,7 @@ export async function renderTargetsPage() {
     `SELECT s.id, s.name, s.target_type AS tt, sc.class_name, sc.min_level
        FROM spells s JOIN spell_classes sc ON sc.spell_id = s.id
       WHERE sc.verified = 1 AND sc.min_level <= ?
-      ORDER BY s.target_type, sc.min_level, s.id`, [MAX_LEVEL]);
+      ORDER BY s.target_type, sc.min_level, s.id`, [MAX_SPELL_LEVEL]);
   const byType = new Map();
   const counted = new Map();  // tt -> Set of spell ids (distinct count)
   for (const r of scoped) {
@@ -120,14 +120,14 @@ export async function renderTargetsPage() {
     <h2>Player-facing types <span class="muted">(in-game verified)</span></h2>
     <table class="spell-table">
       <thead><tr><th>ID</th><th>In-game “Target:” string</th><th>EQEmu enum</th>
-        <th>L1–${MAX_LEVEL}</th><th>Examples</th></tr></thead>
+        <th>L1–${MAX_SPELL_LEVEL}</th><th>Examples</th></tr></thead>
       <tbody>${verifiedRows}</tbody>
     </table>
 
     ${CALLOUTS}
 
     <h2>Other types in the data <span class="muted">(NPC / test only — labels unverified)</span></h2>
-    <p class="muted">No verified L1–${MAX_LEVEL} player spell uses these.
+    <p class="muted">No verified L1–${MAX_SPELL_LEVEL} player spell uses these.
     Labels are EQEmu-derived working names, <em>not</em> confirmed tooltip
     strings — if one ever appears on a player spell, read its tooltip in
     game before putting a string on the wiki.</p>

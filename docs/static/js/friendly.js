@@ -156,6 +156,9 @@ const PET_TYPES = {
   Anim: "Summons an Animation Pet",
   Ward: "Summons a Warder Pet",
   WolfGho: "Summons a Spirit Wolf Pet",
+  Hammer: "Summons a Hammer Pet",          // Unswerving Hammer of Faith (CLR 54, Kunark)
+  Spec2Snw: "Summons a Spectre Pet",       // Emissary of Thule (NEC 59, Kunark)
+  Sword: "Summons a Sword Pet",            // Flaming Sword of Xuzl (WIZ 59, Kunark)
 };
 
 // SPA 137 references another SPA; name the common ones in plain words.
@@ -222,6 +225,9 @@ export function petPhrase(pres) {
 }
 
 export function friendlyEffect(e, level, sp, resolvers, rangeTo) {
+  // A spell above the character cap (L56-60, usable at the cap only via Spell
+  // Level ranks) has no in-cap range: evaluate it AT the cap, no "(L58) to (L55)".
+  if (rangeTo && level > rangeTo) level = rangeTo;
   // Focus payload/limit rows get their own readable lines (never a ✓ —
   // the focus model is REFERENCE).
   const focus = focusPhrase(e, resolvers);

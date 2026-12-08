@@ -18,6 +18,8 @@
   --tag-disc: #5a4673;
   --tag-ritual: #2f6b66;
   --tag-port: #3a5a7a;
+  --tag-rank: #7a5a1f;
+  --lvl-reduced: #7fc97f;
 }
 * { box-sizing: border-box; }
 html, body { background: var(--bg); color: var(--fg); margin: 0;
@@ -133,6 +135,7 @@ footer { color: var(--muted); text-align: center; padding: 1.5em;
 .t-class col.c-name { width: 16%; }
 .t-class col.c-cat  { width: 9em; }
 .t-class col.c-tgt  { width: 8.5em; }
+.t-browse col.c-lvl  { width: 5.2em; }  /* fits the "rank 10+" badge */
 .t-browse col.c-name { width: 15%; }
 .t-browse col.c-cls  { width: 10%; }
 .t-browse col.c-cat  { width: 9em; }
@@ -173,6 +176,21 @@ img.icon-lg { width: 40px; height: 40px; border-radius: 3px; }
 .tag-disc { background: var(--tag-disc); }
 .tag-ritual { background: var(--tag-ritual); }
 .tag-port { background: var(--tag-port); }
+.tag-rank { background: var(--tag-rank); text-transform: none; white-space: nowrap; }
+/* Above-cap (L56-60, rank-gated) spells: one amber treatment everywhere. */
+.above-cap-divider { margin: 2.2em 0 1em; padding: 0.6em 0.9em;
+  border: 1px solid var(--tag-rank); border-left-width: 4px;
+  background: color-mix(in srgb, var(--tag-rank) 14%, var(--bg)); }
+.above-cap-divider h2 { margin: 0 0 0.25em; border: 0; padding: 0; }
+.above-cap-divider p { margin: 0; color: var(--muted); }
+.level-block.rank-gated { border-left: 4px solid var(--tag-rank); padding-left: 0.8em; }
+.level-block.rank-gated h2 { color: #d3a45a; }
+.rank-need { font-size: 0.6em; font-family: system-ui, sans-serif; color: var(--fg);
+  background: var(--tag-rank); border-radius: 3px; padding: 0.1em 0.5em;
+  vertical-align: middle; letter-spacing: 0.02em; }
+.level-block.rank-gated .spell-table tbody tr,
+.spell-table tr.rank-gated { background: color-mix(in srgb, var(--tag-rank) 12%, transparent); }
+.lvl-reduced { color: var(--lvl-reduced); }
 
 .link-tiny { font-size: 0.85em; color: var(--muted); }
 

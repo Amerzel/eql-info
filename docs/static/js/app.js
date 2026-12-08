@@ -12,8 +12,8 @@ import {
 } from "./views.js";
 import { initDb, query } from "./db.js";
 import { prefetchSpells } from "./tooltip.js";
-import { classSlug, classIndexFromArg } from "./data.js";
-import { updateUpgradePanel, renderUpgradesPage } from "./upgrades.js";
+import { classSlug, classIndexFromArg, MAX_SPELL_LEVEL } from "./data.js";
+import { ROMAN, updateUpgradePanel, renderUpgradesPage } from "./upgrades.js";
 import { renderTargetsPage } from "./targets.js";
 
 const app = document.getElementById("app");
@@ -181,7 +181,7 @@ app.addEventListener("input", (e) => {
   if (stacksUpg) {
     const out = document.querySelector("[data-stacks-upg-out]");
     const v = +stacksUpg.value || 0;
-    if (out) out.textContent = v ? ("I II III IV V VI VII VIII IX X".split(" ")[v - 1]) : "0";
+    if (out) out.textContent = v ? ROMAN[v] : "0";
     return;
   }
   const upg = /** @type {Element} */ (e.target).closest("input[data-upgrade-slider]");
@@ -240,7 +240,7 @@ document.addEventListener("input", (e) => {
       const rows = await query(
         `SELECT DISTINCT s.id, s.name FROM spells s
           JOIN spell_classes sc ON sc.spell_id = s.id
-         WHERE sc.verified = 1 AND sc.min_level <= 50 AND s.name LIKE ?
+         WHERE sc.verified = 1 AND sc.min_level <= ${MAX_SPELL_LEVEL} AND s.name LIKE ?
          ORDER BY s.name LIMIT 8`, ["%" + q + "%"]);
       if (!rows.length || inp.value.trim() !== q) { _sugBox.style.display = "none"; return; }
       _sugBox.innerHTML = rows.map(r =>
