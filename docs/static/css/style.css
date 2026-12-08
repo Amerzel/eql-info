@@ -184,6 +184,10 @@ img.icon-lg { width: 40px; height: 40px; border-radius: 3px; }
 .above-cap-divider h2 { margin: 0 0 0.25em; border: 0; padding: 0; }
 .above-cap-divider p { margin: 0; color: var(--muted); }
 .level-block.rank-gated { border-left: 4px solid var(--tag-rank); padding-left: 0.8em; }
+.tier-xi-note { margin: 0.5em 0 0; padding: 0.4em 0.6em; font-size: 0.9em; color: var(--fg);
+  border-left: 3px solid var(--tag-rank);
+  background: color-mix(in srgb, var(--tag-rank) 14%, transparent); }
+.tier-xi-note[hidden] { display: none; }
 .level-block.rank-gated h2 { color: #d3a45a; }
 .rank-need { font-size: 0.6em; font-family: system-ui, sans-serif; color: var(--fg);
   background: var(--tag-rank); border-radius: 3px; padding: 0.1em 0.5em;

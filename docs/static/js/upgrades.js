@@ -37,6 +37,14 @@ import { escapeHtml } from "./text.js";
 
 export const TIER_MAX = 11; // Rulers of Kunark patch notes (2026-12-08): rank XI added
 const MANA_TIER_CAP = 10;   // patch notes: rank XI gets no further mana/endurance cut
+
+// Rank XI caveat (James, 2026-12-08): XI values extrapolate the I-X per-rank
+// rates (community reports say the scaling is the same); reports also say
+// reaching XI opens an extra amplification slot. Neither is observed in game.
+const XI_NOTE = `Rank XI is not yet confirmed in game. These values assume the same
+  per-rank gains as I–X (no further mana cut, per the patch notes). Players also
+  report that reaching XI opens an extra amplification slot; its effects are not
+  shown here.`;
 export { reqLevelDrop };    // -1 required level per two ranks (defined in data.js)
 
 const CATEGORIES = {
@@ -254,7 +262,8 @@ export function renderUpgradeControl(spell, effects, selTier = 0) {
           · recovery/reuse −2%/tier). Damage/heal scaling is combat-observed at
           L${MAX_LEVEL} and is not combined with the caster-level column (order of
           operations unverified). Tier cap ${TIER_MAX} (rank XI per the Rulers of
-          Kunark patch notes: no further mana cut past X). Every two ranks lower
+          Kunark patch notes: no further mana cut past X; XI otherwise assumes the
+          I–X rates and may add an amplification slot — unconfirmed). Every two ranks lower
           the required level by 1. Your own AAs and
           stances further modify costs.${effects.some(e => e.effect_id === 22)
             ? " <strong>Charm:</strong> each Spell Level raises the charmable target-level cap by 1 (in-game observed)."
@@ -264,6 +273,7 @@ export function renderUpgradeControl(spell, effects, selTier = 0) {
       <input type="range" min="0" max="${TIER_MAX}" value="${selTier}" step="1"
              data-upgrade-slider aria-label="Spell Level"
              aria-valuemin="0" aria-valuemax="${TIER_MAX}" aria-valuenow="${selTier}">
+      <p class="tier-xi-note" data-u="xi"${selTier === TIER_MAX ? "" : " hidden"}>${XI_NOTE}</p>
     </div>`;
 }
 
@@ -357,6 +367,8 @@ export function updateUpgradePanel(slider) {
   if (out) out.textContent = ROMAN[tier];
   const req = panel.querySelector("[data-u=req]");
   if (req) req.textContent = t.req ? `required level −${t.req}` : "";
+  const xi = panel.querySelector("[data-u=xi]");
+  if (xi) /** @type {HTMLElement} */ (xi).hidden = tier !== TIER_MAX;
   slider.setAttribute("aria-valuenow", String(tier));
 
   // 1) main Stats cells (data-s hooks): base stays, modeled value swaps in.
@@ -475,6 +487,7 @@ export function renderUpgradesPage() {
         <tr><td>Reuse</td><td>−2%</td><td>display drops fractions (11.96 → 11s); hard floor of 1 second</td></tr>
         <tr><td>Resist modifier</td><td>−15</td><td>added to the spell's own resist mod; only on resistable offensive spells</td></tr>
         <tr><td>Mana / endurance</td><td>per category</td><td>stops improving after tier 10 — tier 11 keeps every other gain (patch notes ${Q})</td></tr>
+        <tr><td>Rank XI</td><td>—</td><td>assumed to use the same per-rank gains as I–X; players report it also opens an extra amplification slot (not modeled) ${Q}</td></tr>
         <tr><td>Required level</td><td>−1 per 2 tiers</td><td>tiers 10 and 11 are 5 levels lower; applies to casting, memorizing, spell sets, loadouts, combat abilities and disciplines (patch notes ${Q})</td></tr>
         <tr><td>Proc potency</td><td>tier ÷ 2</td><td>combat-innate buffs cast their proc at half the buff's tier (rounded down, caps at proc rank V)</td></tr>
       </tbody>
